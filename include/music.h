@@ -1,5 +1,5 @@
-#ifndef MUSICA_H
-#define MUSICA_H
+#ifndef MUSIC_H
+#define MUSIC_H
 // Vals en la menor. Un paso equivale a una corchea.
 enum {
   SAMPLE_RATE = 44100,

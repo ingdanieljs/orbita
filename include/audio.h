@@ -1,17 +1,20 @@
 #ifndef AUDIO_H
 #define AUDIO_H
-#include "musica.h"
+#include "effects.h"
+#include "music.h"
 #include <SDL3/SDL.h>
 
 typedef struct {
   SDL_AudioStream *stream;
   Music music;
-  int playing;
+  Effects effects;
   int muted;
 } AudioPlayer;
 
 void audio_open(AudioPlayer *player);
-void audio_update(AudioPlayer *player, int enabled, int bpm);
+// Silenciar apaga la música y los efectos.
+void audio_play(AudioPlayer *player, Sound sound);
+void audio_update(AudioPlayer *player, int music_enabled, int bpm);
 void audio_close(AudioPlayer *player);
 
 #endif

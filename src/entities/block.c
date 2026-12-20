@@ -41,22 +41,36 @@ int block_landing(Block block, const Board board) {
   return block.y + distance;
 }
 
-void block_rotate(Block *block, const Board board) {
-  Block rotated_block = *block;
-  int bottom_row = 0;
-  for (int cell_index = 0; cell_index < rotated_block.cell_count; cell_index++)
-    if (rotated_block.cells[cell_index].y > bottom_row)
-      bottom_row = rotated_block.cells[cell_index].y;
-  for (int cell_index = 0; cell_index < rotated_block.cell_count; cell_index++)
-    rotated_block.cells[cell_index] =
-        (Point){bottom_row - rotated_block.cells[cell_index].y,
-                rotated_block.cells[cell_index].x};
-  const Point offsets[] = {{0, 0}, {-1, 0}, {1, 0}, {-2, 0}, {0, -1}, {0, -2}};
+int block_rotate(Block *block, const Board board, Rotation rotation) {
+  Block rotated = *block;
+  int width = 0, height = 0;
+  for (int cell_index = 0; cell_index < block->cell_count; cell_index++) {
+    Point cell = block->cells[cell_index];
+    if (cell.x + 1 > width)
+      width = cell.x + 1;
+    if (cell.y + 1 > height)
+      height = cell.y + 1;
+  }
+  for (int cell_index = 0; cell_index < block->cell_count; cell_index++) {
+    Point cell = block->cells[cell_index];
+    rotated.cells[cell_index] = rotation == CLOCKWISE
+                                    ? (Point){height - 1 - cell.y, cell.x}
+                                    : (Point){cell.y, width - 1 - cell.x};
+  }
+  // Mantiene el centro en su sitio. La división trunca hacia cero, así que
+  // girar en un sentido y luego en el otro deja la pieza donde estaba.
+  rotated.x += (width - height) / 2;
+  rotated.y += (height - width) / 2;
+  if (rotated.y < 0)
+    rotated.y = 0;
+  const Point offsets[] = {{0, 0}, {-1, 0}, {1, 0}, {-2, 0},
+                           {2, 0}, {0, -1}, {0, -2}};
   for (size_t offset_index = 0;
        offset_index < sizeof offsets / sizeof offsets[0]; offset_index++)
-    if (block_move(&rotated_block, board, offsets[offset_index].x,
+    if (block_move(&rotated, board, offsets[offset_index].x,
                    offsets[offset_index].y)) {
-      *block = rotated_block;
-      return;
+      *block = rotated;
+      return 1;
     }
+  return 0;
 }

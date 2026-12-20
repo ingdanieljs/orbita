@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Órbita (debug)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/orbita",
+      "cwd": "${workspaceFolder}",
+      "env": { "ASAN_OPTIONS": "detect_leaks=0" },
+      "preLaunchTask": "make debug"
+    },
+    {
+      "name": "Pruebas del núcleo (debug)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/test_game",
+      "cwd": "${workspaceFolder}",
+      "env": { "ASAN_OPTIONS": "detect_leaks=0" },
+      "preLaunchTask": "make debug"
+    },
+    {
+      "name": "Pruebas de integración (debug)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/test_integration",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "SDL_AUDIO_DRIVER": "dummy",
+        "XDG_DATA_HOME": "${workspaceFolder}/build/test-data",
+        "SDL_VIDEO_DRIVER": "dummy"
+      },
+      "preLaunchTask": "make debug"
+    }
+  ]
+}

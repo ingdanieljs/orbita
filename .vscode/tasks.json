@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "make",
+      "type": "shell",
+      "command": "make -j",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "make debug",
+      "type": "shell",
+      "command": "make -j debug",
+      "group": "build",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "make test",
+      "type": "shell",
+      "command": "make -j test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "make test-debug",
+      "type": "shell",
+      "command": "make -j test-debug",
+      "group": "test",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "make compdb",
+      "type": "shell",
+      "command": "make compdb",
+      "problemMatcher": "$gcc"
+    }
+  ]
+}

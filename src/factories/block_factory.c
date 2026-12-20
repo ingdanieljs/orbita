@@ -19,8 +19,23 @@ Block block_create(BlockKind kind) {
   return catalog[kind];
 }
 
-Block block_for_turn(int turn) {
+static void refill(BlockBag *bag) {
+  for (int index = 0; index < NORMAL_KIND_COUNT; index++)
+    bag->kinds[index] = BAR + index;
+  // Fisher-Yates.
+  for (int index = NORMAL_KIND_COUNT - 1; index > 0; index--) {
+    int other = rand() % (index + 1);
+    BlockKind kind = bag->kinds[index];
+    bag->kinds[index] = bag->kinds[other];
+    bag->kinds[other] = kind;
+  }
+  bag->remaining = NORMAL_KIND_COUNT;
+}
+
+Block block_for_turn(int turn, BlockBag *bag) {
   if (turn % MOON_INTERVAL == 0)
     return block_create(MOON);
-  return block_create(BAR + rand() % (PAIR - BAR + 1));
+  if (bag->remaining <= 0)
+    refill(bag);
+  return block_create(bag->kinds[--bag->remaining]);
 }

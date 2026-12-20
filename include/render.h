@@ -1,6 +1,6 @@
 #ifndef RENDER_H
 #define RENDER_H
-#include "game.h"
+#include "scene_manager.h"
 #include <cairo.h>
 
 enum {
@@ -14,7 +14,7 @@ enum {
 int play_button_contains(double pixel_x, double pixel_y);
 int restart_button_contains(double pixel_x, double pixel_y);
 void draw_start_screen(cairo_t *canvas);
-void draw_playfield(cairo_t *canvas, const Game *game, int audio_available,
-                    int music_muted, const char *overlay, const char *hint);
+void draw_playfield(cairo_t *canvas, const Game *game, const Hud *hud,
+                    const char *overlay, const char *hint);
 
 #endif

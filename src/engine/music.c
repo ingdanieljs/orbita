@@ -1,5 +1,4 @@
-#include "musica.h"
-#include <assert.h>
+#include "music.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,9 +17,13 @@ static const int progression[] = {0, 1, 2, 3, 0, 1, 2, 3,
 typedef struct {
   int tick, channel, key, velocity;
 } Event;
-static Event events[900];
+// Cada paso tiene como mucho un bajo, tres notas del acorde y una de la
+// melodía, y cada nota produce dos eventos.
+static Event events[STEPS * 5 * 2];
 static int event_count;
 static void note(int step, int duration, int channel, int key, int velocity) {
+  if (event_count + 2 > (int)(sizeof events / sizeof events[0]))
+    return;
   events[event_count++] = (Event){step * 24, channel, key, velocity};
   events[event_count++] = (Event){(step + duration) * 24 - 2, channel, key, 0};
 }
@@ -47,6 +50,18 @@ void music_compose(void) {
   }
   qsort(events, event_count, sizeof(Event), compare);
 }
+// Los tiempos delta de MIDI usan 7 bits por byte, del más significativo al
+// menos significativo, y marcan con el bit alto los bytes que continúan.
+static void write_delta(FILE *midi_file, unsigned delta) {
+  unsigned char bytes[5];
+  int count = 0;
+  do {
+    bytes[count++] = delta & 127;
+    delta >>= 7;
+  } while (delta);
+  while (count--)
+    fputc(bytes[count] | (count ? 128 : 0), midi_file);
+}
 int music_export_midi(void) {
   FILE *midi_file = fopen("luna.mid", "wb");
   if (!midi_file)
@@ -57,22 +72,20 @@ int music_export_midi(void) {
                                   255, 88,  4,   3,   2,   24,  8};
   fwrite(header, 1, sizeof header, midi_file);
   for (int channel = 0; channel < 5; channel++) {
-    fputc(0, midi_file);
+    write_delta(midi_file, 0);
     fputc(192 + channel, midi_file);
     fputc(channel == 0 ? 10 : channel == 1 ? 42 : 0, midi_file);
   }
   int previous_tick = 0;
   for (int event_index = 0; event_index < event_count; event_index++) {
     Event event = events[event_index];
-    // El acompañamiento mantiene los intervalos por debajo de 128 ticks.
-    assert(event.tick - previous_tick < 128);
-    fputc(event.tick - previous_tick, midi_file);
+    write_delta(midi_file, event.tick - previous_tick);
     previous_tick = event.tick;
     fputc(144 + event.channel, midi_file);
     fputc(event.key, midi_file);
     fputc(event.velocity, midi_file);
   }
-  fputc(STEPS * 24 - previous_tick, midi_file);
+  write_delta(midi_file, STEPS * 24 - previous_tick);
   fwrite("\xff\x2f\0", 1, 3, midi_file);
   long track_length = ftell(midi_file) - 22;
   fseek(midi_file, 18, SEEK_SET);

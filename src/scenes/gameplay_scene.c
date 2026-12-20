@@ -1,13 +1,6 @@
 #include "render.h"
 #include "scene_manager.h"
-
-static void gameplay_enter(SceneManager *manager) {
-  scene_notify(manager, MUSIC_ENABLED, 1);
-}
-
-static void gameplay_exit(SceneManager *manager) {
-  scene_notify(manager, MUSIC_ENABLED, 0);
-}
+#include <stddef.h>
 
 InputResult match_controls(Game *game, InputEvent input, uint64_t now_ms) {
   if (input.command == KEY_MUTE)
@@ -31,7 +24,10 @@ static InputResult gameplay_input(Game *game, InputEvent input,
     action = MOVE_RIGHT;
     break;
   case KEY_UP:
-    action = ROTATE;
+    action = ROTATE_RIGHT;
+    break;
+  case KEY_ROTATE_LEFT:
+    action = ROTATE_LEFT;
     break;
   case KEY_DOWN:
     action = SOFT_DROP;
@@ -50,13 +46,10 @@ static InputResult gameplay_input(Game *game, InputEvent input,
   return INPUT_REDRAW;
 }
 
-static void gameplay_render(cairo_t *canvas, const Game *game,
-                            int audio_available, int muted) {
-  draw_playfield(canvas, game, audio_available, muted, NULL, NULL);
+static void gameplay_render(cairo_t *canvas, const Game *game, const Hud *hud) {
+  draw_playfield(canvas, game, hud, NULL, NULL);
 }
 
-const Scene gameplay_scene = {.enter = gameplay_enter,
-                              .handle_input = gameplay_input,
+const Scene gameplay_scene = {.handle_input = gameplay_input,
                               .update = game_update,
-                              .render = gameplay_render,
-                              .exit = gameplay_exit};
+                              .render = gameplay_render};

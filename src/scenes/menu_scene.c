@@ -9,11 +9,9 @@ static InputResult menu_input(Game *game, InputEvent input, uint64_t now_ms) {
   return INPUT_REDRAW;
 }
 
-static void menu_render(cairo_t *canvas, const Game *game, int audio_available,
-                        int muted) {
+static void menu_render(cairo_t *canvas, const Game *game, const Hud *hud) {
   (void)game;
-  (void)audio_available;
-  (void)muted;
+  (void)hud;
   draw_start_screen(canvas);
 }
 

@@ -34,11 +34,23 @@ struct Block {
   LockStrategy on_lock;
 };
 
+// Bolsa de 7: cada pieza normal sale una vez antes de repetirse, en orden
+// aleatorio. Así nunca pasan muchos turnos sin una pieza concreta.
+enum { NORMAL_KIND_COUNT = PAIR - BAR + 1 };
+typedef struct {
+  BlockKind kinds[NORMAL_KIND_COUNT];
+  int remaining;
+} BlockBag;
+
+typedef enum { CLOCKWISE = 1, COUNTERCLOCKWISE = -1 } Rotation;
+
 Block block_create(BlockKind kind);
-Block block_for_turn(int turn);
+// Cada MOON_INTERVAL turnos sale la luna, que no consume la bolsa.
+Block block_for_turn(int turn, BlockBag *bag);
 int block_fits(const Block *block, const Board board);
 int block_move(Block *block, const Board board, int column_offset,
                int row_offset);
-void block_rotate(Block *block, const Board board);
+// Gira alrededor del centro de la pieza. Devuelve 1 si pudo girar.
+int block_rotate(Block *block, const Board board, Rotation rotation);
 int block_landing(Block block, const Board board);
 #endif

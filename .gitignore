@@ -2,8 +2,10 @@
 /build/
 /orbita
 /test_game
+/test_integration
 /luna.mid
 /prueba.png
 
-# Metadatos locales cuando .git es de solo lectura
-/.git-local/
+# Índice de clangd (`make compdb`)
+/compile_commands.json
+/.cache/

@@ -1,0 +1,2 @@
+# Cachés globales de fontconfig que Cairo no libera al salir.
+leak:libfontconfig

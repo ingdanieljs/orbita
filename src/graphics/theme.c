@@ -17,20 +17,29 @@ void rect(cairo_t *canvas, int pixel_x, int pixel_y, int width, int height,
 void disk(cairo_t *canvas, double pixel_x, double pixel_y, double radius,
           unsigned color, double opacity) {
   ink(canvas, color, opacity);
-  cairo_arc(canvas, pixel_x, pixel_y, radius, 0, 6.28319);
+  cairo_arc(canvas, pixel_x, pixel_y, radius, 0, TAU);
   cairo_fill(canvas);
+}
+static void font(cairo_t *canvas, int size) {
+  cairo_select_font_face(canvas, FONT_FAMILY, CAIRO_FONT_SLANT_NORMAL,
+                         CAIRO_FONT_WEIGHT_BOLD);
+  cairo_set_font_size(canvas, size);
+}
+cairo_text_extents_t text_bounds(cairo_t *canvas, int size, const char *text) {
+  cairo_text_extents_t bounds;
+  font(canvas, size);
+  cairo_text_extents(canvas, text, &bounds);
+  return bounds;
 }
 void label(cairo_t *canvas, int pixel_x, int pixel_y, int size, unsigned color,
            const char *text) {
-  cairo_select_font_face(canvas, "DejaVu Sans Mono", CAIRO_FONT_SLANT_NORMAL,
-                         CAIRO_FONT_WEIGHT_BOLD);
-  cairo_set_font_size(canvas, size);
+  font(canvas, size);
   ink(canvas, color, 1);
   cairo_move_to(canvas, pixel_x, pixel_y);
   cairo_show_text(canvas, text);
 }
 void outline(cairo_t *canvas) {
-  const double quarter = 1.57079632679;
+  const double quarter = TAU / 4;
   cairo_new_sub_path(canvas);
   cairo_arc(canvas, 9, -9, 7, -quarter, 0);
   cairo_arc(canvas, 9, 9, 7, 0, quarter);
@@ -46,7 +55,7 @@ void star(cairo_t *canvas, double x, double y, double radius) {
   cairo_move_to(canvas, 0, -1);
   for (int star_point = 0; star_point < 4; star_point++) {
     cairo_curve_to(canvas, .12, -.25, .2, -.12, 1, 0);
-    cairo_rotate(canvas, 1.57079632679);
+    cairo_rotate(canvas, TAU / 4);
   }
   cairo_fill(canvas);
   cairo_restore(canvas);
@@ -61,7 +70,7 @@ void emblem(cairo_t *canvas, BlockKind kind) {
     cairo_rotate(canvas, -.48);
     disk(canvas, 0, 0, 5, WHITE, .95);
     cairo_scale(canvas, 1, .31);
-    cairo_arc(canvas, 0, 0, 10, 0, 6.28319);
+    cairo_arc(canvas, 0, 0, 10, 0, TAU);
     cairo_set_line_width(canvas, 2.8);
     cairo_stroke(canvas);
     cairo_restore(canvas);
@@ -75,7 +84,7 @@ void emblem(cairo_t *canvas, BlockKind kind) {
     for (int sun_ray = 0; sun_ray < 8; sun_ray++) {
       cairo_move_to(canvas, 0, 6);
       cairo_line_to(canvas, 0, 9);
-      cairo_rotate(canvas, .7853981634);
+      cairo_rotate(canvas, TAU / 8);
     }
     cairo_stroke(canvas);
     break;
@@ -98,7 +107,7 @@ void emblem(cairo_t *canvas, BlockKind kind) {
     for (int spoke_pair = 0; spoke_pair < 3; spoke_pair++) {
       cairo_move_to(canvas, -8, 0);
       cairo_line_to(canvas, 8, 0);
-      cairo_rotate(canvas, 1.0471975512);
+      cairo_rotate(canvas, TAU / 6);
     }
     cairo_stroke(canvas);
     break;
@@ -108,7 +117,7 @@ void emblem(cairo_t *canvas, BlockKind kind) {
     break;
   case MOON:
     ink(canvas, GOLD, 1);
-    cairo_arc(canvas, 0, 0, 11, 0, 4.712389);
+    cairo_arc(canvas, 0, 0, 11, 0, TAU * 3 / 4);
     cairo_arc_negative(canvas, 3, -3, sqrt(73), atan2(-8, -3), atan2(3, 8));
     cairo_fill(canvas);
     star(canvas, 5, -5, 5);
