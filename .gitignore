@@ -1,0 +1,9 @@
+# Archivos generados por Make
+/build/
+/orbita
+/test_game
+/luna.mid
+/prueba.png
+
+# Metadatos locales cuando .git es de solo lectura
+/.git-local/
